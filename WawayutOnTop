@@ -1,0 +1,280 @@
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ====== Loading Screen Setup ======
+local LoadingGui = Instance.new("ScreenGui")
+LoadingGui.Name = "LoadingBarGui"
+LoadingGui.Parent = playerGui
+LoadingGui.Enabled = true
+
+local LoadingFrame = Instance.new("Frame")
+LoadingFrame.Size = UDim2.new(0, 400, 0, 150)
+LoadingFrame.Position = UDim2.new(0.5, -200, 0.5, -75)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+LoadingFrame.Parent = LoadingGui
+
+local LoadingText = Instance.new("TextLabel")
+LoadingText.Size = UDim2.new(0, 100, 0, 30)
+LoadingText.Position = UDim2.new(0, 10, 0, 10)
+LoadingText.BackgroundTransparency = 1
+LoadingText.TextColor3 = Color3.new(1,1,1)
+LoadingText.Font = Enum.Font.Code
+LoadingText.TextSize = 20
+LoadingText.Text = "LOADING..."
+LoadingText.Parent = LoadingFrame
+
+local PercentText = Instance.new("TextLabel")
+PercentText.Size = UDim2.new(0, 50, 0, 30)
+PercentText.Position = UDim2.new(1, -60, 0, 10)
+PercentText.BackgroundTransparency = 1
+PercentText.TextColor3 = Color3.new(1,1,1)
+PercentText.Font = Enum.Font.Code
+PercentText.TextSize = 20
+PercentText.Text = "0%"
+PercentText.Parent = LoadingFrame
+
+local BarBackground = Instance.new("Frame")
+BarBackground.Size = UDim2.new(0, 360, 0, 30)
+BarBackground.Position = UDim2.new(0, 10, 0, 50)
+BarBackground.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+BarBackground.BorderSizePixel = 0
+BarBackground.Parent = LoadingFrame
+
+local BlockContainer = Instance.new("Frame")
+BlockContainer.Size = UDim2.new(1, 0, 1, 0)
+BlockContainer.BackgroundTransparency = 1
+BlockContainer.Parent = BarBackground
+
+local totalBlocks = 15
+local blocks = {}
+local blockWidth = 360 / totalBlocks - 4
+
+for i = 1, totalBlocks do
+    local block = Instance.new("Frame")
+    block.Size = UDim2.new(0, blockWidth, 1, 0)
+    block.Position = UDim2.new(0, (blockWidth + 4) * (i - 1), 0, 0)
+    block.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    block.Parent = BlockContainer
+    table.insert(blocks, block)
+end
+
+local function updateLoading(percent)
+    local filledBlocks = math.floor((percent / 100) * totalBlocks)
+    for i = 1, totalBlocks do
+        if i <= filledBlocks then
+            blocks[i].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            blocks[i].BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        end
+    end
+    PercentText.Text = tostring(percent) .. "%"
+end
+
+-- ====== Main GUI Setup ======
+local MainGui = Instance.new("ScreenGui")
+MainGui.Name = "MainGui"
+MainGui.Parent = playerGui
+MainGui.Enabled = false
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "WawayutOnTop"
+mainFrame.Size = UDim2.new(0, 300, 0, 30)  -- collapsed height
+mainFrame.Position = UDim2.new(0.5, -150, 0.5, -75)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+mainFrame.Active = true
+mainFrame.Parent = MainGui
+
+local title = Instance.new("TextLabel")
+title.Name = "WawayutOnTopTitle"
+title.Size = UDim2.new(1, -30, 1, 0)
+title.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+title.Text = "WawayutOnTop"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 20
+title.Parent = mainFrame
+
+local arrowButton = Instance.new("TextButton")
+arrowButton.Size = UDim2.new(0, 30, 1, 0)
+arrowButton.Position = UDim2.new(1, -30, 0, 0)
+arrowButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+arrowButton.TextColor3 = Color3.new(1, 1, 1)
+arrowButton.Font = Enum.Font.SourceSansBold
+arrowButton.TextSize = 20
+arrowButton.Text = "▲"
+arrowButton.Parent = mainFrame
+
+local contentFrame
+
+local function createContent()
+    contentFrame = Instance.new("Frame")
+    contentFrame.Size = UDim2.new(1, 0, 1, -30)
+    contentFrame.Position = UDim2.new(0, 0, 0, 30)
+    contentFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    contentFrame.Parent = mainFrame
+
+    local inputBox = Instance.new("TextBox")
+    inputBox.Size = UDim2.new(0, 200, 0, 30)
+    inputBox.Position = UDim2.new(0, 10, 0, 10)
+    inputBox.PlaceholderText = "Enter name here..."
+    inputBox.ClearTextOnFocus = false
+    inputBox.Font = Enum.Font.SourceSans
+    inputBox.TextSize = 18
+    inputBox.Parent = contentFrame
+
+    local submitButton = Instance.new("TextButton")
+    submitButton.Size = UDim2.new(0, 80, 0, 30)
+    submitButton.Position = UDim2.new(0, 220, 0, 10)
+    submitButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+    submitButton.TextColor3 = Color3.new(1,1,1)
+    submitButton.Font = Enum.Font.SourceSansBold
+    submitButton.TextSize = 18
+    submitButton.Text = "Submit"
+    submitButton.Parent = contentFrame
+
+    submitButton.MouseButton1Click:Connect(function()
+        local nameInput = inputBox.Text
+        if nameInput == "" then
+            warn("Please enter a name before submitting.")
+            return
+        end
+
+        local remotes = game:GetService("ReplicatedStorage"):WaitForChild("Remotes")
+        local remoteEvent = remotes:WaitForChild("x_x")
+
+        local args = {
+            "spawn_animal",
+            player.Name,       -- Player name who executes
+            nameInput,
+        }
+        remoteEvent:FireServer(unpack(args))
+        print("Remote event fired with player name:", player.Name, "and input:", nameInput)
+    end)
+end
+
+local isOpen = false
+
+local function openGui()
+    if not contentFrame then
+        createContent()
+    end
+    mainFrame.Size = UDim2.new(0, 300, 0, 150)
+    arrowButton.Text = "▼"
+    isOpen = true
+end
+
+local function closeGui()
+    if contentFrame then
+        contentFrame:Destroy()
+        contentFrame = nil
+    end
+    mainFrame.Size = UDim2.new(0, 300, 0, 30)
+    arrowButton.Text = "▲"
+    isOpen = false
+end
+
+arrowButton.MouseButton1Click:Connect(function()
+    if isOpen then
+        closeGui()
+    else
+        openGui()
+    end
+end)
+
+-- Draggable setup
+local UserInputService = game:GetService("UserInputService")
+local dragging, dragInput, dragStart, startPos
+
+local function updatePosition(input)
+    local delta = input.Position - dragStart
+    mainFrame.Position = UDim2.new(
+        startPos.X.Scale,
+        startPos.X.Offset + delta.X,
+        startPos.Y.Scale,
+        startPos.Y.Offset + delta.Y
+    )
+end
+
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+title.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        updatePosition(input)
+    end
+end)
+
+-- Notification popup function
+local function showNotification(text, duration)
+    local notifGui = Instance.new("ScreenGui")
+    notifGui.Name = "NotificationGui"
+    notifGui.Parent = playerGui
+
+    local notifFrame = Instance.new("Frame")
+    notifFrame.Size = UDim2.new(0, 250, 0, 50)
+    notifFrame.Position = UDim2.new(0.5, -125, 0.3, 0)
+    notifFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    notifFrame.BorderSizePixel = 0
+    notifFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+    notifFrame.Parent = notifGui
+
+    local notifLabel = Instance.new("TextLabel")
+    notifLabel.Size = UDim2.new(1, 0, 1, 0)
+    notifLabel.BackgroundTransparency = 1
+    notifLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    notifLabel.Font = Enum.Font.SourceSansBold
+    notifLabel.TextSize = 22
+    notifLabel.Text = text
+    notifLabel.Parent = notifFrame
+
+    -- Fade out after duration
+    delay(duration, function()
+        for i = 1, 20 do
+            notifFrame.BackgroundTransparency = i * 0.05
+            notifLabel.TextTransparency = i * 0.05
+            wait(0.05)
+        end
+        notifGui:Destroy()
+    end)
+end
+
+-- ====== Loading animation coroutine ======
+coroutine.wrap(function()
+    local totalTime = 10
+    local startTime = tick()
+    local percent = 0
+
+    while percent < 100 do
+        local elapsed = tick() - startTime
+        percent = math.clamp((elapsed / totalTime) * 100, 0, 100)
+        updateLoading(math.floor(percent))
+        wait(0.05)
+    end
+
+    updateLoading(100)
+    LoadingGui:Destroy()
+
+    -- Show notification for 3 seconds
+    showNotification("Follow and Like", 3)
+
+    wait(3)  -- wait notification duration before showing main GUI
+    MainGui.Enabled = true
+    openGui()
+end)()
